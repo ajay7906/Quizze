@@ -1,34 +1,20 @@
+import React from 'react';
+import Sidebar from '../sidebar/Sidebar';
 
-
-
-// import Sidebar from "../sidebar/Sidebar"
-
-// function Layout({children}) {
-//   return (
-//     <div className="appcontainer flex h-screen overflow-hidden">
-//       <Sidebar/>
-//       <main className="flex-1 overflow-y-auto">
-//         {children}
-//       </main>
-//     </div>
-//   )
-// }
-
-// export default Layout
-
-
-
-import Navbar from "../sidebar/Sidebar"
-
-function Layout({children}) {
+function Layout({ children }) {
   return (
-    <div className="appcontainer flex flex-col h-screen overflow-hidden">
-      <Navbar/>
-      <main className="flex-1 overflow-y-auto mt-16">
-        {children}
+    <div className="min-h-screen bg-slate-50 flex flex-col lg:flex-row antialiased">
+      {/* Sidebar Navigation */}
+      <Sidebar />
+
+      {/* Main Content Area */}
+      <main className="flex-1 flex flex-col min-w-0 overflow-y-auto lg:pl-64 pt-16 lg:pt-0">
+        <div className="flex-1 p-4 sm:p-6 lg:p-8 max-w-7xl w-full mx-auto">
+          {children}
+        </div>
       </main>
     </div>
-  )
+  );
 }
 
-export default Layout
+export default Layout;

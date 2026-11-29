@@ -1,12 +1,12 @@
-// src/App.jsx
-import React, { useState, useEffect, useContext } from 'react';
-import { BrowserRouter as Router, Routes, Route, Navigate, useNavigate } from 'react-router-dom';
+import React, { useContext } from 'react';
+import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
 import { ToastContainer } from 'react-toastify';
-import './App.css';
-import Register from './pages/register/RegisterPage';
-import Home from './pages/home/Home';
 import 'react-toastify/dist/ReactToastify.css';
-import Sidebar from './components/sidebar/Sidebar';
+import './App.css';
+
+// Pages
+import RegisterPage from './pages/register/RegisterPage';
+import Home from './pages/home/Home';
 import AnalysisPage from './pages/analytic/AnalysisPage';
 import ShareQuiz from './pages/sharequiz/ShareQuiz';
 import Layout from './components/layout/Layout';
@@ -18,75 +18,121 @@ import CreateQuizPage from './pages/createquiz/CreateQuizPage';
 import StudentDashboard from './pages/student/StudentDashboard';
 import StudentAnalytics from './pages/student/StudentAnalytics';
 import AssignmentManagement from './pages/teacher/AssignmentManagement';
-import AuthContext from './context/AuthContext';
 import AddStudent from './pages/addStudent/AddStudent';
+import AdminDashboard from './pages/admin/AdminDashboard';
+
+// Context
+import AuthContext from './context/AuthContext';
 
 const App = () => {
-  
-  const { isLoggedIn, role } = useContext(AuthContext);
- 
+  const { isLoggedIn, role, loading } = useContext(AuthContext);
+
+  if (loading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-slate-900 text-white font-semibold">
+        <div className="flex flex-col items-center gap-3">
+          <div className="w-10 h-10 border-4 border-indigo-500 border-t-transparent rounded-full animate-spin"></div>
+          <p className="text-sm text-slate-400">Loading Quizze Suite...</p>
+        </div>
+      </div>
+    );
+  }
+
+  // Helper for root redirect based on user role
+  const getRoleDefaultRoute = () => {
+    if (!isLoggedIn) return <Navigate to="/register" replace />;
+    if (role === 'admin') return <Navigate to="/admin" replace />;
+    if (role === 'student') return <Navigate to="/student" replace />;
+    return <Layout><Home /></Layout>;
+  };
+
   return (
-
     <Router>
-      <ToastContainer />
-      <div >
+      <ToastContainer position="top-right" autoClose={3000} theme="colored" />
+      <div>
         <Routes>
+          {/* Public & Authentication */}
+          <Route path="/register" element={isLoggedIn ? (role === 'admin' ? <Navigate to="/admin" /> : role === 'student' ? <Navigate to="/student" /> : <Navigate to="/" />) : <RegisterPage />} />
+          
+          {/* Shareable / Public Quiz Runner (No login required or public attempt) */}
+          <Route path="/sharequiz/:quizId" element={<ShareQuiz />} />
+          <Route path="/successpage" element={<SuccessPage />} />
 
-          {/* Teacher default dashboard */}
-          <Route path="/" element={isLoggedIn ? (role === 'student' ? <Navigate to="/student" /> : <Layout> <Home /> </Layout>) : <Navigate to="/register" />} />
+          {/* Root Navigation */}
+          <Route path="/" element={getRoleDefaultRoute()} />
+
+          {/* ================= ADMIN ROUTES ================= */}
           <Route
-            path="/register"
-            element={isLoggedIn ? <Navigate to="/" /> : <Register />}
+            path="/admin"
+            element={isLoggedIn && role === 'admin' ? <Layout><AdminDashboard /></Layout> : <Navigate to="/register" replace />}
+          />
+          <Route
+            path="/admin/teachers"
+            element={isLoggedIn && role === 'admin' ? <Layout><AdminDashboard /></Layout> : <Navigate to="/register" replace />}
+          />
+          <Route
+            path="/admin/students"
+            element={isLoggedIn && role === 'admin' ? <Layout><AdminDashboard /></Layout> : <Navigate to="/register" replace />}
+          />
+          <Route
+            path="/admin/classes"
+            element={isLoggedIn && role === 'admin' ? <Layout><AdminDashboard /></Layout> : <Navigate to="/register" replace />}
+          />
+          <Route
+            path="/admin/exams"
+            element={isLoggedIn && role === 'admin' ? <Layout><AdminDashboard /></Layout> : <Navigate to="/register" replace />}
+          />
+          <Route
+            path="/admin/reports"
+            element={isLoggedIn && role === 'admin' ? <Layout><AdminDashboard /></Layout> : <Navigate to="/register" replace />}
+          />
+          <Route
+            path="/admin/settings"
+            element={isLoggedIn && role === 'admin' ? <Layout><AdminDashboard /></Layout> : <Navigate to="/register" replace />}
+          />
+
+          {/* ================= TEACHER / EDUCATOR ROUTES ================= */}
+          <Route
+            path="/create-quiz"
+            element={isLoggedIn && role !== 'student' ? <Layout><CreateQuizPage /></Layout> : <Navigate to="/register" replace />}
+          />
+          <Route
+            path="/add-students"
+            element={isLoggedIn && (role === 'teacher' || role === 'admin') ? <Layout><AddStudent /></Layout> : <Navigate to="/register" replace />}
+          />
+          <Route
+            path="/assignments"
+            element={isLoggedIn ? <Layout><AssignmentManagement /></Layout> : <Navigate to="/register" replace />}
           />
           <Route
             path="/analytics"
-            element={role === 'student' ? <Navigate to="/student/analytics" /> : <Layout><AnalysisPage /></Layout>}
+            element={isLoggedIn && role !== 'student' ? <Layout><AnalysisPage /></Layout> : <Navigate to="/student/analytics" replace />}
           />
           <Route
-            path="/sharequiz/:quizId"
-            element={<ShareQuiz />}
-          />
-          <Route path='/questiondetails/:quizId' element={<Layout><QuestionPage /></Layout>} />
-          <Route path='/successpage' element={<SuccessPage />} />
-          
-          {/* Practice Routes */}
-          <Route
-            path="/practice"
-            element={isLoggedIn ? <Layout><PracticePage /></Layout> : <Navigate to="/register" />}
-          />
-          <Route
-            path="/practice-session"
-            element={isLoggedIn ? <PracticeSession /> : <Navigate to="/register" />}
+            path="/questiondetails/:quizId"
+            element={isLoggedIn ? <Layout><QuestionPage /></Layout> : <Navigate to="/register" replace />}
           />
 
-          {/* Create Quiz Route (Teacher) */}
-          <Route
-            path="/create-quiz"
-            element={isLoggedIn && role !== 'student' ? <Layout><CreateQuizPage /></Layout> : <Navigate to="/register" />}
-          />
-
-          {/* add student by the teacchers */}
-          <Route
-            path="/add-students"
-            element={isLoggedIn && role !== 'student' ? <Layout><AddStudent/></Layout> : <Navigate to="/register" />}
-          />
-
-          {/* Assignment Management Route (Teacher) */}
-          <Route
-            path="/assignments"
-            element={isLoggedIn && role !== 'student' ? <Layout><AssignmentManagement /></Layout> : <Navigate to="/register" />}
-          />
-
-          {/* Student routes */}
+          {/* ================= STUDENT ROUTES ================= */}
           <Route
             path="/student"
-            element={isLoggedIn ? <Layout><StudentDashboard /></Layout> : <Navigate to="/register" />}
+            element={isLoggedIn ? <Layout><StudentDashboard /></Layout> : <Navigate to="/register" replace />}
           />
           <Route
             path="/student/analytics"
-            element={isLoggedIn ? <Layout><StudentAnalytics /></Layout> : <Navigate to="/register" />}
+            element={isLoggedIn ? <Layout><StudentAnalytics /></Layout> : <Navigate to="/register" replace />}
+          />
+          <Route
+            path="/practice"
+            element={isLoggedIn ? <Layout><PracticePage /></Layout> : <Navigate to="/register" replace />}
+          />
+          <Route
+            path="/practice-session"
+            element={isLoggedIn ? <PracticeSession /> : <Navigate to="/register" replace />}
           />
 
+          {/* Catch-all fallback */}
+          <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </div>
     </Router>
@@ -94,4 +140,3 @@ const App = () => {
 };
 
 export default App;
-
