@@ -2,6 +2,7 @@ const express = require('express');
 const dotenv = require('dotenv');
 const connectDB = require('./config/db');
 const authRoutes = require('./routes/authRoutes');
+const adminRoutes = require('./routes/adminRoutes');
 const quizRoutes = require('./routes/quizRoutes');
 const examRoutes = require('./routes/examRoutes');
 const teacherRoutes = require('./routes/teacherRoutes');
@@ -27,6 +28,7 @@ app.use(express.urlencoded({ limit: '50mb', extended: true }));
 
 // Primary API Routes
 app.use('/api/v1/user', authRoutes);
+app.use('/api/v1/admin', adminRoutes);
 app.use('/api/v1/quiz', quizRoutes);
 app.use('/api/v1/exam', examRoutes);
 app.use('/api/v1/teacher', teacherRoutes);

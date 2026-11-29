@@ -19,7 +19,15 @@ import StudentDashboard from './pages/student/StudentDashboard';
 import StudentAnalytics from './pages/student/StudentAnalytics';
 import AssignmentManagement from './pages/teacher/AssignmentManagement';
 import AddStudent from './pages/addStudent/AddStudent';
+
+// Admin Suite Pages
 import AdminDashboard from './pages/admin/AdminDashboard';
+import AdminTeachers from './pages/admin/AdminTeachers';
+import AdminStudents from './pages/admin/AdminStudents';
+import AdminClassesBatches from './pages/admin/AdminClassesBatches';
+import AdminExams from './pages/admin/AdminExams';
+import AdminReports from './pages/admin/AdminReports';
+import AdminSettings from './pages/admin/AdminSettings';
 
 // Context
 import AuthContext from './context/AuthContext';
@@ -52,43 +60,46 @@ const App = () => {
       <div>
         <Routes>
           {/* Public & Authentication */}
-          <Route path="/register" element={isLoggedIn ? (role === 'admin' ? <Navigate to="/admin" /> : role === 'student' ? <Navigate to="/student" /> : <Navigate to="/" />) : <RegisterPage />} />
+          <Route
+            path="/register"
+            element={isLoggedIn ? (role === 'admin' ? <Navigate to="/admin" /> : role === 'student' ? <Navigate to="/student" /> : <Navigate to="/" />) : <RegisterPage />}
+          />
           
-          {/* Shareable / Public Quiz Runner (No login required or public attempt) */}
+          {/* Shareable / Public Quiz Runner */}
           <Route path="/sharequiz/:quizId" element={<ShareQuiz />} />
           <Route path="/successpage" element={<SuccessPage />} />
 
           {/* Root Navigation */}
           <Route path="/" element={getRoleDefaultRoute()} />
 
-          {/* ================= ADMIN ROUTES ================= */}
+          {/* ================= INSTITUTION ADMIN ROUTES ================= */}
           <Route
             path="/admin"
             element={isLoggedIn && role === 'admin' ? <Layout><AdminDashboard /></Layout> : <Navigate to="/register" replace />}
           />
           <Route
             path="/admin/teachers"
-            element={isLoggedIn && role === 'admin' ? <Layout><AdminDashboard /></Layout> : <Navigate to="/register" replace />}
+            element={isLoggedIn && role === 'admin' ? <Layout><AdminTeachers /></Layout> : <Navigate to="/register" replace />}
           />
           <Route
             path="/admin/students"
-            element={isLoggedIn && role === 'admin' ? <Layout><AdminDashboard /></Layout> : <Navigate to="/register" replace />}
+            element={isLoggedIn && role === 'admin' ? <Layout><AdminStudents /></Layout> : <Navigate to="/register" replace />}
           />
           <Route
             path="/admin/classes"
-            element={isLoggedIn && role === 'admin' ? <Layout><AdminDashboard /></Layout> : <Navigate to="/register" replace />}
+            element={isLoggedIn && role === 'admin' ? <Layout><AdminClassesBatches /></Layout> : <Navigate to="/register" replace />}
           />
           <Route
             path="/admin/exams"
-            element={isLoggedIn && role === 'admin' ? <Layout><AdminDashboard /></Layout> : <Navigate to="/register" replace />}
+            element={isLoggedIn && role === 'admin' ? <Layout><AdminExams /></Layout> : <Navigate to="/register" replace />}
           />
           <Route
             path="/admin/reports"
-            element={isLoggedIn && role === 'admin' ? <Layout><AdminDashboard /></Layout> : <Navigate to="/register" replace />}
+            element={isLoggedIn && role === 'admin' ? <Layout><AdminReports /></Layout> : <Navigate to="/register" replace />}
           />
           <Route
             path="/admin/settings"
-            element={isLoggedIn && role === 'admin' ? <Layout><AdminDashboard /></Layout> : <Navigate to="/register" replace />}
+            element={isLoggedIn && role === 'admin' ? <Layout><AdminSettings /></Layout> : <Navigate to="/register" replace />}
           />
 
           {/* ================= TEACHER / EDUCATOR ROUTES ================= */}
